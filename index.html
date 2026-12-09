@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -126,15 +126,15 @@
       <button type="button" data-instrument="guitar" aria-pressed="false">Guitar</button>
     </div>
 
-    <div class="keyboard" id="keyboard" data-sound="piano">
-      <button class="brick" type="button" data-note="C4" aria-label="Brick 1"></button>
-      <button class="brick" type="button" data-note="D4" aria-label="Brick 2"></button>
-      <button class="brick" type="button" data-note="E4" aria-label="Brick 3"></button>
-      <button class="brick" type="button" data-note="F4" aria-label="Brick 4"></button>
-      <button class="brick" type="button" data-note="G4" aria-label="Brick 5"></button>
-      <button class="brick" type="button" data-note="A4" aria-label="Brick 6"></button>
-      <button class="brick" type="button" data-note="B4" aria-label="Brick 7"></button>
-      <button class="brick" type="button" data-note="C5" aria-label="Brick 8"></button>
+    <div class="keyboard" id="keyboard">
+      <button class="brick" type="button" aria-label="Brick 1"></button>
+      <button class="brick" type="button" aria-label="Brick 2"></button>
+      <button class="brick" type="button" aria-label="Brick 3"></button>
+      <button class="brick" type="button" aria-label="Brick 4"></button>
+      <button class="brick" type="button" aria-label="Brick 5"></button>
+      <button class="brick" type="button" aria-label="Brick 6"></button>
+      <button class="brick" type="button" aria-label="Brick 7"></button>
+      <button class="brick" type="button" aria-label="Brick 8"></button>
     </div>
 
     <p class="intro">
@@ -143,31 +143,31 @@
   </main>
 
   <script>
+    const switchButtons = document.querySelectorAll("[data-instrument]");
     const keyboard = document.getElementById("keyboard");
     const bricks = Array.from(document.querySelectorAll(".brick"));
-    const switchButtons = document.querySelectorAll("[data-instrument]");
 
-    const pianoSounds = {
-      C4: "./C4.wav",
-      D4: "./D4.wav",
-      E4: "./E4.wav",
-      F4: "./F4.wav",
-      G4: "./G4.wav",
-      A4: "./A4.wav",
-      B4: "./B4.wav",
-      C5: "./C5.wav"
-    };
+    const pianoSounds = [
+      "A4.wav",
+      "B4.wav",
+      "C4.wav",
+      "C5.wav",
+      "D4.wav",
+      "E4.wav",
+      "F4.wav",
+      "G4.wav"
+    ];
 
-    const guitarSounds = {
-      C4: "./guitarC4.wav",
-      D4: "./guitarD4.wav",
-      E4: "./guitarE4.wav",
-      F4: "./guitarF4.wav",
-      G4: "./guitarG4.wav",
-      A4: "./guitarA4.wav",
-      B4: "./guitarB4.wav",
-      C5: "./guitarC5.wav"
-    };
+    const guitarSounds = [
+      "guitarA4.wav",
+      "guitarB4.wav",
+      "guitarC4.wav",
+      "guitarC5.wav",
+      "guitarD4.wav",
+      "guitarE4.wav",
+      "guitarF4.wav",
+      "guitarG4.wav"
+    ];
 
     const candyColors = [
       "#f28b82",
@@ -180,6 +180,7 @@
       "#c49bd8"
     ];
 
+    let selectedInstrument = "piano";
     let currentAudio = null;
 
     bricks.forEach((brick, index) => {
@@ -188,9 +189,7 @@
 
     switchButtons.forEach((button) => {
       button.addEventListener("click", () => {
-        const instrument = button.dataset.instrument;
-
-        keyboard.dataset.sound = instrument;
+        selectedInstrument = button.dataset.instrument;
 
         if (currentAudio) {
           currentAudio.pause();
@@ -201,7 +200,7 @@
         switchButtons.forEach((item) => {
           item.setAttribute(
             "aria-pressed",
-            item.dataset.instrument === instrument ? "true" : "false"
+            item.dataset.instrument === selectedInstrument ? "true" : "false"
           );
         });
       });
@@ -218,18 +217,21 @@
       items.forEach((item) => keyboard.appendChild(item));
     }
 
-    function playNote(note, brick) {
-      const instrument = keyboard.dataset.sound;
+    function playNote(brick) {
+      const sounds = selectedInstrument === "piano"
+        ? pianoSounds
+        : guitarSounds;
 
-      let audioFile;
+      const randomSound = sounds[
+        Math.floor(Math.random() * sounds.length)
+      ];
 
-      if (instrument === "piano") {
-        audioFile = pianoSounds[note];
-      } else if (instrument === "guitar") {
-        audioFile = guitarSounds[note];
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
       }
 
-      currentAudio = new Audio(audioFile);
+      currentAudio = new Audio("./" + randomSound);
       currentAudio.volume = 1;
 
       currentAudio.play().catch((error) => {
@@ -247,7 +249,7 @@
 
     bricks.forEach((brick) => {
       brick.addEventListener("click", () => {
-        playNote(brick.dataset.note, brick);
+        playNote(brick);
       });
     });
   </script>
