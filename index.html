@@ -99,12 +99,6 @@
       line-height: 1.65;
     }
 
-    .audio-error {
-      margin: 12px auto 0;
-      color: #e6a08f;
-      font-size: 13px;
-    }
-
     @media (max-width: 560px) {
       body {
         padding: 32px 12px;
@@ -122,6 +116,7 @@
     }
   </style>
 </head>
+
 <body>
   <main>
     <h1>Hit the Brick</h1>
@@ -143,12 +138,14 @@
     </div>
 
     <p class="intro">
-      Choose Piano or Guitar for your instrument！ Have fun catching the bricks as they jumnp around🎉
+      Choose Piano or Guitar for your instrument！
+      Have fun catching the bricks as they jump around 🎉
     </p>
   </main>
 
   <script>
     let selectedInstrument = "piano";
+
     const switchButtons = document.querySelectorAll("[data-instrument]");
     const keyboard = document.getElementById("keyboard");
     const bricks = Array.from(document.querySelectorAll(".brick"));
@@ -193,22 +190,20 @@
     }
 
     function playNote(note, brick) {
-      document.getElementById("audio-error").hidden = true;
+      const audio = new Audio(
+        `assets/audio/${selectedInstrument}/${note}.wav`
+      );
 
-      const audio = new Audio(`assets/audio/${selectedInstrument}/${note}.wav`);
-      audio.preload = "auto";
       audio.volume = 1;
+      audio.play().catch((error) => {
+        console.error("Audio playback error:", error);
+      });
 
       brick.classList.add("playing");
-      window.setTimeout(() => brick.classList.remove("playing"), 180);
 
-      audio.addEventListener("error", () => {
-        document.getElementById("audio-error").hidden = false;
-      }, { once: true });
-
-      audio.play().catch(() => {
-        document.getElementById("audio-error").hidden = false;
-      });
+      window.setTimeout(() => {
+        brick.classList.remove("playing");
+      }, 180);
 
       shuffleBricks();
     }
