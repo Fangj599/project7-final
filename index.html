@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hit the Brick</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 22px;
+      background: #242321;
+      color: #f7f0e5;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    main {
+      width: min(940px, 100%);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      color: #f7f0e5;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(46px, 7vw, 72px);
+      font-weight: normal;
+      letter-spacing: -2px;
+    }
+
+    .instrument-switch {
+      display: inline-flex;
+      gap: 5px;
+      padding: 5px;
+      margin-bottom: 30px;
+      border: 1px solid #55463d;
+      border-radius: 8px;
+      background: #302d29;
+    }
+
+    .instrument-switch button {
+      border: 0;
+      border-radius: 5px;
+      padding: 12px 22px;
+      background: transparent;
+      color: #c8bdb0;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .instrument-switch button[aria-pressed="true"] {
+      background: #a94f3d;
+      color: #fff8ed;
+    }
+
+    .keyboard {
+      display: flex;
+      width: 100%;
+      height: clamp(240px, 36vw, 330px);
+      gap: 4px;
+      padding: 12px 12px 15px;
+      border: 1px solid #51443a;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #514238 0%, #302923 100%);
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.28);
+      user-select: none;
+    }
+
+    .brick {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      padding: 0;
+      border: 1px solid rgba(75, 54, 35, 0.16);
+      border-bottom: 5px solid rgba(65, 48, 38, 0.20);
+      border-radius: 0 0 7px 7px;
+      cursor: pointer;
+      transition: transform 0.09s, border-bottom-width 0.09s;
+    }
+
+    .brick:active,
+    .brick.playing {
+      transform: translateY(4px);
+      border-bottom-width: 1px;
+    }
+
+    .intro {
+      max-width: 570px;
+      margin: 30px auto 0;
+      color: #c8bdb0;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .audio-error {
+      margin: 12px auto 0;
+      color: #e6a08f;
+      font-size: 13px;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 32px 12px;
+      }
+
+      .keyboard {
+        height: 210px;
+        gap: 3px;
+        padding: 8px 8px 11px;
+      }
+
+      .instrument-switch button {
+        padding: 11px 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hit the Brick</h1>
+
+    <div class="instrument-switch" aria-label="Choose an instrument">
+      <button type="button" data-instrument="piano" aria-pressed="true">Piano</button>
+      <button type="button" data-instrument="guitar" aria-pressed="false">Guitar</button>
+    </div>
+
+    <div class="keyboard" id="keyboard" aria-label="Interactive brick instrument">
+      <button class="brick" type="button" data-note="C4" aria-label="Brick 1"></button>
+      <button class="brick" type="button" data-note="D4" aria-label="Brick 2"></button>
+      <button class="brick" type="button" data-note="E4" aria-label="Brick 3"></button>
+      <button class="brick" type="button" data-note="F4" aria-label="Brick 4"></button>
+      <button class="brick" type="button" data-note="G4" aria-label="Brick 5"></button>
+      <button class="brick" type="button" data-note="A4" aria-label="Brick 6"></button>
+      <button class="brick" type="button" data-note="B4" aria-label="Brick 7"></button>
+      <button class="brick" type="button" data-note="C5" aria-label="Brick 8"></button>
+    </div>
+
+    <p class="intro">
+      Piano keys make sound when hammers strike strings inside the instrument.
+      Guitar strings make sound when they are plucked. Choose Piano or Guitar,
+      then click a coloured brick to play a note. The bricks shuffle after each click.
+    </p>
+    <p id="audio-error" class="audio-error" role="status" hidden>
+      The audio file could not be found. Keep the assets folder beside this page.
+    </p>
+  </main>
+
+  <script>
+    let selectedInstrument = "piano";
+    const switchButtons = document.querySelectorAll("[data-instrument]");
+    const keyboard = document.getElementById("keyboard");
+    const bricks = Array.from(document.querySelectorAll(".brick"));
+
+    const candyColors = [
+      "#f28b82",
+      "#ffb36b",
+      "#f4d56e",
+      "#a8d58d",
+      "#82cfb5",
+      "#79c7d5",
+      "#8da9e8",
+      "#c49bd8"
+    ];
+
+    bricks.forEach((brick, index) => {
+      brick.style.backgroundColor = candyColors[index];
+    });
+
+    switchButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedInstrument = button.dataset.instrument;
+
+        switchButtons.forEach((item) => {
+          item.setAttribute(
+            "aria-pressed",
+            item.dataset.instrument === selectedInstrument ? "true" : "false"
+          );
+        });
+      });
+    });
+
+    function shuffleBricks() {
+      const items = Array.from(keyboard.children);
+
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+
+      items.forEach((item) => keyboard.appendChild(item));
+    }
+
+    function playNote(note, brick) {
+      document.getElementById("audio-error").hidden = true;
+
+      const audio = new Audio(`assets/audio/${selectedInstrument}/${note}.wav`);
+      audio.preload = "auto";
+      audio.volume = 1;
+
+      brick.classList.add("playing");
+      window.setTimeout(() => brick.classList.remove("playing"), 180);
+
+      audio.addEventListener("error", () => {
+        document.getElementById("audio-error").hidden = false;
+      }, { once: true });
+
+      audio.play().catch(() => {
+        document.getElementById("audio-error").hidden = false;
+      });
+
+      shuffleBricks();
+    }
+
+    bricks.forEach((brick) => {
+      brick.addEventListener("click", () => {
+        playNote(brick.dataset.note, brick);
+      });
+    });
+  </script>
+</body>
+</html>
