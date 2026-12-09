@@ -99,12 +99,6 @@
       line-height: 1.65;
     }
 
-    .audio-error {
-      margin: 12px auto 0;
-      color: #e6a08f;
-      font-size: 13px;
-    }
-
     @media (max-width: 560px) {
       body {
         padding: 32px 12px;
@@ -122,6 +116,7 @@
     }
   </style>
 </head>
+
 <body>
   <main>
     <h1>Hit the Brick</h1>
@@ -131,7 +126,7 @@
       <button type="button" data-instrument="guitar" aria-pressed="false">Guitar</button>
     </div>
 
-    <div class="keyboard" id="keyboard" aria-label="Interactive brick instrument">
+    <div class="keyboard" id="keyboard" data-sound="piano">
       <button class="brick" type="button" data-note="C4" aria-label="Brick 1"></button>
       <button class="brick" type="button" data-note="D4" aria-label="Brick 2"></button>
       <button class="brick" type="button" data-note="E4" aria-label="Brick 3"></button>
@@ -148,10 +143,31 @@
   </main>
 
   <script>
-    let selectedInstrument = "piano";
-    const switchButtons = document.querySelectorAll("[data-instrument]");
     const keyboard = document.getElementById("keyboard");
     const bricks = Array.from(document.querySelectorAll(".brick"));
+    const switchButtons = document.querySelectorAll("[data-instrument]");
+
+    const pianoSounds = {
+      C4: "./C4.wav",
+      D4: "./D4.wav",
+      E4: "./E4.wav",
+      F4: "./F4.wav",
+      G4: "./G4.wav",
+      A4: "./A4.wav",
+      B4: "./B4.wav",
+      C5: "./C5.wav"
+    };
+
+    const guitarSounds = {
+      C4: "./guitarC4.wav",
+      D4: "./guitarD4.wav",
+      E4: "./guitarE4.wav",
+      F4: "./guitarF4.wav",
+      G4: "./guitarG4.wav",
+      A4: "./guitarA4.wav",
+      B4: "./guitarB4.wav",
+      C5: "./guitarC5.wav"
+    };
 
     const candyColors = [
       "#f28b82",
@@ -164,18 +180,28 @@
       "#c49bd8"
     ];
 
+    let currentAudio = null;
+
     bricks.forEach((brick, index) => {
       brick.style.backgroundColor = candyColors[index];
     });
 
     switchButtons.forEach((button) => {
       button.addEventListener("click", () => {
-        selectedInstrument = button.dataset.instrument;
+        const instrument = button.dataset.instrument;
+
+        keyboard.dataset.sound = instrument;
+
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+          currentAudio = null;
+        }
 
         switchButtons.forEach((item) => {
           item.setAttribute(
             "aria-pressed",
-            item.dataset.instrument === selectedInstrument ? "true" : "false"
+            item.dataset.instrument === instrument ? "true" : "false"
           );
         });
       });
@@ -193,14 +219,20 @@
     }
 
     function playNote(note, brick) {
-      const fileName = selectedInstrument === "piano"
-        ? `${note}.wav`
-        : `guitar${note}.wav`;
+      const instrument = keyboard.dataset.sound;
 
-      const audio = new Audio(fileName);
-      audio.volume = 1;
+      let audioFile;
 
-      audio.play().catch((error) => {
+      if (instrument === "piano") {
+        audioFile = pianoSounds[note];
+      } else if (instrument === "guitar") {
+        audioFile = guitarSounds[note];
+      }
+
+      currentAudio = new Audio(audioFile);
+      currentAudio.volume = 1;
+
+      currentAudio.play().catch((error) => {
         console.error("Audio playback error:", error);
       });
 
