@@ -17,6 +17,7 @@
       justify-content: center;
       padding: 48px 22px;
       background: #242321;
+     transition: background-color 1s ease;
       color: #f7f0e5;
       font-family: Arial, Helvetica, sans-serif;
     }
@@ -252,6 +253,29 @@
         playNote(brick);
       });
     });
+   const discoColors = [
+  "#35105c",
+  "#092d68",
+  "#075b57",
+  "#6b124d",
+  "#70251b",
+  "#51420b",
+  "#163f35",
+  "#48245f"
+];
+
+let lastColor = -1;
+
+setInterval(() => {
+  let nextColor;
+
+  do {
+    nextColor = Math.floor(Math.random() * discoColors.length);
+  } while (nextColor === lastColor);
+
+  lastColor = nextColor;
+  document.body.style.backgroundColor = discoColors[nextColor];
+}, 3000);
   </script>
 </body>
 </html>
